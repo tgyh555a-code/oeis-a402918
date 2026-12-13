@@ -1,0 +1,13 @@
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Area.lean SHA256 d37dcaa8ab953326cd058b05ba7fba058bcfeee79228edcc45dbc23793715cb9
+'Spirolateral.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spirolateral.firstPeriod' depends on axioms: [propext, Quot.sound]
+'Spirolateral.loop1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spirolateral.loop2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spirolateral.loop3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spirolateral.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spirolateral.closedForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spirolateral.generatingFunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Spirolateral.allCoefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Area
+Lean and leanchecker exited with code 0.

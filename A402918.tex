@@ -1,0 +1,230 @@
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm,top=24mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,tikz,hyperref}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{183247}
+\definecolor{teal}{HTML}{006F72}
+\definecolor{pale}{HTML}{BDE5DD}
+\definecolor{peach}{HTML}{FFBB84}
+\definecolor{rust}{HTML}{AF431E}
+\definecolor{grayblue}{HTML}{526677}
+\definecolor{mist}{HTML}{F0F6F6}
+\hypersetup{colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={直角螺旋折线的面积 — OEIS A402918}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{teal}\sffamily\bfseries OEIS \quad A402918}
+\fancyhead[R]{\small\color{grayblue}离散几何\quad / \quad 绕数与格子计数}
+\fancyfoot[L]{\footnotesize\color{grayblue}\sffamily 2026 年 12 月 13 日 \qquad 证明稿}
+\fancyfoot[R]{\small\color{teal}\sffamily\thepage\ $\cdot$ 4}
+\renewcommand{\headrule}{\color{pale}\hrule height 1pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+\newcommand{\heading}[2]{\par{\LARGE\bfseries\color{ink}#1}\par{\color{teal}#2}\par\medskip}
+\newcommand{\subhead}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par}
+\newcommand{\tealtext}[1]{{\bfseries\color{teal}#1}}
+\newcommand{\captionline}[1]{\par{\small\color{grayblue}#1}\par}
+\newcommand{\bdy}{\partial}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\ind}{\mathbf{1}}
+\tikzset{outline/.style={draw=ink,line width=.7pt,line join=round},
+         arrow/.style={draw=teal,line width=1.1pt,-{Stealth[length=2.1mm]}},
+         pathline/.style={draw=rust,line width=1.15pt,-{Stealth[length=2.1mm]}}}
+\input{examples}
+\begin{document}\color{ink}
+\heading{直角螺旋折线围住多少个格子？}{OEIS A402918 的分段公式与普通生成函数}
+从原点向东出发，依次走 $1,2,\ldots,k$ 个单位，每一步后左转 $90^\circ$，然后循环使用这组步长，直到位置、方向和步长相位都复原。取 $k$ 为第 $n$ 个不被 $4$ 整除的正整数。按 \href{https://oeis.org/A402918}{OEIS A402918} 的定义，$a(n)$ 是中心点绕数非零的单位格数。每个这样的格子只计一次。
+
+\begin{center}
+\begin{tabular}{ccc}
+\walkA & \walkB & \walkC\\[-2pt]
+$k=5,\quad a(4)=57$ & $k=6,\quad a(5)=40$ & $k=7,\quad a(6)=96$
+\end{tabular}
+\end{center}
+\captionline{图 1\quad 深线为原始路径，红点为起点。青色格的绕数为 1，橙色格的绕数为 2。例如右图有 80 个青色格、16 个橙色格，按重数求和会得到 112。}
+
+\subhead{定理}
+对所有正整数 $n$，写成 $n=3m+r$，其中 $m\ge0$，$r\in\{1,2,3\}$。于是 $k=4m+r$。令 $h=2m$，则
+\begin{center}
+\renewcommand{\arraystretch}{1.44}
+\begin{tabular}{@{}cll@{}}
+\toprule
+$r$ & \hspace{1em}按几何尺寸 $h$ 表示 & \hspace{1em}按序号 $n$ 表示\\
+\midrule
+1 & \hspace{1em}$12h^2+4h+1$ & \hspace{1em}$(16n^2-24n+11)/3$\\
+2 & \hspace{1em}$7h^2+5h+2$ & \hspace{1em}$(28n^2-82n+70)/9$\\
+3 & \hspace{1em}$12h^2+20h+8$ & \hspace{1em}$(16n^2-56n+48)/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+两列给出同一个 $a(n)$。它的普通生成函数为
+\[
+\sum_{n\ge1} a(n)x^n =
+\frac{x\big(1+2x+8x^2+54x^3+34x^4+72x^5+41x^6+20x^7+16x^8\big)}
+{(1-x^3)^3}.
+\]
+\subhead{思路}
+先把有向路径拆成若干逆时针矩形边界。每个矩形只在自身内部贡献 $+1$，因此绕数非零的格子恰好构成这些矩形的并集。最关键的一步是证明，随 $m$ 增长而增加的所有内层矩形都已被少数外层矩形覆盖。这样只需求几个长方形的并集面积。
+\vfill
+\captionline{题源\quad Brooklyn Appling，\href{https://oeis.org/history?seq=A402918\&v=11}{OEIS A402918 第 11 版}。本稿证明该版本中标为 Conjecture 的两个公式。}
+\newpage
+\heading{把任意多步化为固定形状}{四步分组保留绕数，内层矩形只会增加覆盖重数}
+\tealtext{有向边的计算规则}\quad 所有边都沿整数网格。把边分割为有向单位边，允许调换相加顺序和消去反向边。对左下角为 $(i,j)$ 的格子，从中心向右作射线，每穿过一条向上或向下的竖边，分别计 $+1$ 或 $-1$。射线避开所有顶点，此有向交数即闭路绕数。它对边的相加是线性的。
+
+记 $\bdy R$ 为矩形 $R=[a,b]\times[c,d]$ 的逆时针边界。只有 $c\le j<d$ 时射线可能遇到竖边。此时右边与左边的贡献之和为 $\ind_{i<b}-\ind_{i<a}$。所以 $\bdy R$ 的绕数恰为矩形内格子的指标。以下所有矩形的边界均沿格线，共边不产生重复格，退化矩形贡献零。
+
+\subhead{一轮的前 $4m$ 步}
+记 $O=(0,0)$，用 $G_m$ 表示这 $4m$ 步的有向边之和。引入三段折线
+\[
+ P_h:\quad O\to(0,h)\to(-h,h)\to(-h,-h).
+\]
+若 $s=2t$，第 $t+1$ 组从 $(-s,-s)$ 出发，依次到达
+\[
+ (s+1,-s),\quad (s+1,s+2),\quad(-s-2,s+2),\quad(-s-2,-s-2).
+\]
+这四段的长度正是 $4t+1$ 至 $4t+4$，故下一组仍有相同形式。定义
+\[
+ R_s=[-s,s+1]\times[-s,s],\qquad S_s=[0,s+1]\times[s,s+2].
+\]
+\begin{center}
+\begin{tikzpicture}[scale=.455]
+\begin{scope}[xshift=-10cm]
+\draw[grayblue!25,very thin] (-4,-4) grid (3,4);
+\draw[arrow] (0,0)--(0,2)--(-2,2)--(-2,-2);
+\draw[pathline] (-2,-2)--(3,-2)--(3,4)--(-4,4)--(-4,-4);
+\fill[ink] (0,0) circle(2pt) node[right] {\small $O$};
+\node at (-.5,-5) {\small $P_2$ 加第 2 组};
+\end{scope}
+\node at (-5.4,0) {\Large $=$};
+\draw[grayblue!25,very thin] (-4,-4) grid (3,4);
+\draw[arrow] (0,0)--(0,4)--(-4,4)--(-4,-4);
+\fill[ink] (0,0) circle(2pt) node[right] {\small $O$};
+\node at (-.5,-5) {\small $P_4$};
+\node at (4.3,0) {\Large $+$};
+\begin{scope}[xshift=9cm]
+\filldraw[fill=pale,outline] (-2,-2) rectangle (3,2);
+\filldraw[fill=peach,outline] (0,2) rectangle (3,4);
+\draw[arrow] (-2,-2)--(1,-2);
+\draw[arrow] (3,4)--(1,4);
+\node at (.5,0) {$R_2$};\node at (1.5,3) {$S_2$};
+\node at (.5,-5) {\small $\partial R_2+\partial S_2$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\captionline{图 2\quad 以 $s=2$ 为例。右侧两个矩形在公共边上方向相反，抵消后正好补上左图与中图的差。}
+
+将 $P_s$ 接上第 $t+1$ 组再减去 $P_{s+2}$，相同的末段和重合的起始段消去，剩下的闭路从 $(0,s)$ 出发，依次经过 $(-s,s),(-s,-s),(s+1,-s),(s+1,s+2),(0,s+2)$ 并回到 $(0,s)$。这恰是 $\bdy R_s+\bdy S_s$。由 $G_0=P_0=0$ 归纳得到
+\[
+ \boxed{\displaystyle G_m=P_h+\sum_{t=0}^{m-1}(\bdy R_{2t}+\bdy S_{2t})}.\tag{1}
+\]
+每个内层矩形均在 $Q_h=[-h,h]^2$ 内，因为 $2t+2\le h$。旋转和平移保留上述分解和矩形的逆时针方向。
+
+\newpage
+\heading{前两类的中心矩形与侧翼}{先拆出同一块侧翼，再把剩下的折线首尾相接}
+依次走完步长 $1$ 至 $k$ 称为一轮。在式 (1) 的 $P_h$ 后补上最后 $r$ 步，其终点依次是以下列表的前 $r$ 个点。
+\[
+ E_1=(h+1,-h),\qquad E_2=(h+1,h+2),\qquad E_3=(-h-2,h+2).
+\]
+记 $J(x,y)=(-y,x)$。下一轮是上一轮经 $\T_r(z)=E_r+J^r z$ 所得的像。这是因为新起点为上一轮终点，起始方向相差 $r$ 个直角。$J^r$ 的阶 $q$ 在 $r=1,2,3$ 时分别为 $4,2,4$。由于 $\sum_{j=0}^{q-1}J^{rj}=0$，有 $\T_r^q=\mathrm{id}$，故走完 $q$ 轮闭合。更早的整轮末方向尚未复原，非整轮末步长相位尚未复原。
+
+令 $W=[-h,0]\times[-h,h]$。从 $P_h$ 接到 $E_1$ 的有向边之和可以写成
+\[
+ \bdy W+\big[\,O\to(0,-h)\to E_1\,\big].\tag{2}
+\]
+沿 $x=0$ 和 $y=-h$ 消去相反方向的重合部分即可验证。每一轮都按式 (2) 取出一个侧翼，然后处理余下的折线。
+
+\begin{center}
+\begin{tikzpicture}[scale=.47]
+\begin{scope}[xshift=-10cm]
+\filldraw[fill=pale,outline] (0,-2) rectangle (5,3);
+\foreach \a in {0,90,180,270}{
+\begin{scope}[rotate around={\a:(2.5,.5)}]
+\filldraw[fill=peach,outline] (-2,-2) rectangle (0,2);
+\draw[arrow] (0,0)--(0,-2)--(3,-2);
+\fill[ink] (0,0) circle(2pt);
+\end{scope}}
+\node at (2.5,.5) {$C_1$};\node at (-1,0) {$W$};
+\node at (2.5,-5.2) {\small $r=1\qquad 25+4\cdot8=57$};
+\end{scope}
+\begin{scope}[xshift=4cm,yshift=-1.5cm]
+\filldraw[fill=pale,outline] (0,-2) rectangle (3,6);
+\foreach \a in {0,180}{
+\begin{scope}[rotate around={\a:(1.5,2)}]
+\filldraw[fill=peach,outline] (-2,-2) rectangle (0,2);
+\draw[arrow] (0,0)--(0,-2)--(3,-2)--(3,4);
+\fill[ink] (0,0) circle(2pt);
+\end{scope}}
+\node at (1.5,2) {$C_2$};\node at (-1,0) {$W$};
+\node at (1.5,-3.7) {\small $r=2\qquad 24+2\cdot8=40$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\captionline{图 3\quad $h=2$。黑点标出每轮的起点。青色箭头只画出拆去侧翼后的剩余折线。两图省略式 (1) 的内层矩形。}
+
+\subhead{当 $r=1$}
+$\T_1(x,y)=(h+1-y,-h+x)$。式 (2) 中折线的四个旋转像顺次沿正方形
+$C_1=[0,2h+1]\times[-h,h+1]$ 的边界逆时针走一周。四块 $W$ 的像依次贴在左、下、右、上四边外，沿边的投影都在相应边内，故内部互不相交。$Q_h$ 的左半在 $W$ 内，右半在 $C_1$ 内，旋转后仍然如此。由式 (1) 无须再加面积，因此
+\[
+ a(3m+1)=(2h+1)^2+4h(2h)=12h^2+4h+1.
+\]
+\subhead{当 $r=2$}
+$\T_2(x,y)=(h+1-x,h+2-y)$。余下的折线多走一段 $E_1\to E_2$，和它的半转像恰好组成 $C_2=[0,h+1]\times[-h,2h+2]$ 的逆时针边界。两翼 $W$ 与 $[h+1,2h+1]\times[2,2h+2]$ 分居左右。仍有 $Q_h\subseteq W\cup C_2$，故
+\[
+ a(3m+2)=(h+1)(3h+2)+2h(2h)=7h^2+5h+2.
+\]
+
+
+\newpage
+\heading{第三类的重叠与生成函数}{沿最后一条边的旋转中心切开，直接计算并集}
+\tealtext{当 $r=3$}\quad 此时 $\T_3(x,y)=(y-h-2,h+2-x)$。把旋转中心 $(0,h+2)$ 平移到原点 $C$，各轮就绕 $C$ 顺时针转 $90^\circ$。式 (2) 的侧翼平移为
+\[
+ W'=[-h,0]\times[-2h-2,-2].
+\]
+拆去侧翼后，一轮余下的折线在新坐标中为
+\[
+ (0,-h-2)\to(0,-2h-2)\to(h+1,-2h-2)\to(h+1,0)\to(-h-2,0).
+\]
+最后一段经过 $C$。在上一轮的末段从 $C$ 出发，先到本轮起点 $(0,-h-2)$，再沿本轮走回 $C$，就逆时针绕下面的矩形一周。
+\[
+ D=[0,h+1]\times[-2h-2,0].
+\]
+\begin{center}
+\begin{tikzpicture}[scale=.36]
+\begin{scope}[xshift=-9cm]
+\filldraw[fill=peach,outline] (-2,-6) rectangle (0,-2);
+\filldraw[fill=pale,outline] (0,-6) rectangle (3,0);
+\draw[arrow] (0,0)--(0,-6)--(3,-6)--(3,0)--(0,0);
+\draw[grayblue,dashed] (-3,-3) rectangle (3,3);
+\fill[ink] (0,-4) circle(2.5pt);
+\node[above] at (0,0) {$C$};\node at (-1,-4) {$W'$};
+\node at (1.5,-4) {$D$};
+\node at (0,-7.3) {\small 一个方向的两个矩形};
+\end{scope}
+\begin{scope}[xshift=8cm,yshift=-.5cm]
+\filldraw[fill=pale,outline] (-3,-3) rectangle (3,3);
+\foreach \a in {0,90,180,270}{
+\begin{scope}[rotate=\a]
+\filldraw[fill=peach,outline] (-2,-6) rectangle (3,-3);
+\fill[rust] (-2,-3) rectangle (0,-2);
+\draw[white,thin] (0,0)--(0,-6);
+\end{scope}}
+\node at (0,0) {$C$};
+\node at (0,-7) {\small 四个方向叠合后的并集};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\captionline{图 4\quad $h=2$。右图深橙色为 $W'$ 及其旋转像落在中心方形里的部分，已经计入一次。左图虚线标示中心方形。两图均未画内层矩形。}
+
+$D$ 的四个旋转像在四个象限内分别覆盖中心方形 $C_3=[-h-1,h+1]^2$ 的四分之一。在方形外，下方的 $D$ 和 $W'$ 合在一起恰为
+$[-h,h+1]\times[-2h-2,-h-1]$。这里若 $h>0$，则 $h\ge2$，从而 $-h-1\le-2$。若 $h=0$，则 $W'$ 退化，同一结论仍成立。四个外翼的内部互不相交。平移后的 $Q_h$ 为 $[-h,h]\times[-2h-2,-2]$，已在 $W'\cup D$ 内。因此
+\[
+ a(3m+3)=(2h+2)^2+4(h+1)(2h+1)=12h^2+20h+8.
+\]
+\subhead{合并三个子序列}
+代入 $h=2(n-r)/3$ 得首页三式。令 $t=x^3$。任意二次式 $p(m)=Am^2+Bm+D_0$ 的三阶差分为零，故逐项相乘得
+\[
+ (1-t)^3\sum_{m\ge0}p(m)t^m=D_0+(A+B-2D_0)t+(A-B+D_0)t^2.
+\]
+按 $r=1,2,3$ 依次取 $(A,B,D_0)=(48,8,1),(28,10,2),(48,40,8)$，得到
+$1+54t+41t^2$、$2+34t+20t^2$、$8+72t+16t^2$。分别乘 $x,x^2,x^3$ 后相加，再除以 $(1-x^3)^3$，即得所述生成函数。$\hfill\square$
+\end{document}
